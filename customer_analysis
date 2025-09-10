@@ -1,0 +1,103 @@
+# This Python 3 environment comes with many helpful analytics libraries installed
+# It is defined by the kaggle/python Docker image: https://github.com/kaggle/docker-python
+# For example, here's several helpful packages to load
+
+import numpy as np # linear algebra
+import pandas as pd # data processing, CSV file I/O (e.g. pd.read_csv)
+
+# Input data files are available in the read-only "../input/" directory
+# For example, running this (by clicking run or pressing Shift+Enter) will list all files under the input directory
+
+import os
+for dirname, _, filenames in os.walk('/kaggle/input'):
+    for filename in filenames:
+        print(os.path.join(dirname, filename))
+
+# You can write up to 20GB to the current directory (/kaggle/working/) that gets preserved as output when you create a version using "Save & Run All" 
+# You can also write temporary files to /kaggle/temp/, but they won't be saved outside of the current session
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+import kagglehub, pandas as pd, zipfile, os, pathlib
+
+df = pd.read_csv('/kaggle/input/electronic-sales-sep2023-sep2024/Electronic_sales_Sep2023-Sep2024.csv')
+df.head()
+
+df.info()
+
+df.describe()
+
+df.isnull().sum()
+
+df.duplicated().sum()
+
+df.columns
+
+df.drop_duplicates(inplace=True)
+
+emptyAOP=df[df['Add-ons Purchased']== None]
+
+emptyG=df[df['Gender']== None]
+
+df['Gender'] = df['Gender'].map({'Male': 1, 'Female': 0})  # Assign 1 to Male, 0 to Female
+
+
+avg = df['Gender'].mean()  
+ind = df[df['Gender'].isnull()].index 
+avg=np.round(avg)
+df['Gender']=df['Gender'].fillna(avg)
+
+
+df['Add-ons Purchased'].head()
+
+unique=df['Add-ons Purchased'].unique()
+mapping={val:idx for idx,val in enumerate(unique)}
+df['aopId']=df['Add-ons Purchased'].map(mapping)
+
+unique=df['Order Status'].unique()
+mapping={val:idx for idx,val in enumerate(unique)}
+df['Order Status']=df['Order Status'].map(mapping)
+
+unique=df['Payment Method'].unique()
+mapping={val:idx for idx,val in enumerate(unique)}
+df['Payment Method']=df['Payment Method'].map(mapping)
+
+unique=df['Shipping Type'].unique()
+mapping={val:idx for idx,val in enumerate(unique)}
+df['Shipping Type']=df['Shipping Type'].map(mapping)
+
+unique=df['Product Type'].unique()
+mapping={val:idx for idx,val in enumerate(unique)}
+df['Product Type']=df['Product Type'].map(mapping)
+
+unique=df['Loyalty Member'].unique()
+mapping={val:idx for idx,val in enumerate(unique)}
+df['Loyalty Member']=df['Loyalty Member'].map(mapping)
+
+unique=df['SKU'].unique()
+mapping={val:idx for idx,val in enumerate(unique)}
+df['SKU']=df['SKU'].map(mapping)
+
+df.drop(columns=['Add-ons Purchased'])
+
+young=df[df['Age']<20]
+medium = df[(df['Age'] > 20) & (df['Age'] < 50)]
+old=df[df['Age']>50]
+
+categories = ["Customer ID", "Age", "Gender", "Loyalty Member", "Product Type", "SKU", 
+              "Rating", "Order Status", "Payment Method", "Total Price", "Unit Price", 
+              "Quantity", "Purchase Date", "Shipping Type", "Add-on Total", "aopId"]
+
+
+import matplotlib.pyplot as plt
+
+def getInfo(ageGroup,*columns):
+    selected_data = ageGroup[list(columns)]
+    return [selected_data[col].tolist() for col in columns] 
+
+
+
+plt.hist(getInfo(medium,"Rating"))
